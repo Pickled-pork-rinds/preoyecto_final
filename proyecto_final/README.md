@@ -2,7 +2,7 @@
 
 App web para que los estudiantes de CUCEI registren sus gastos en segundos y sepan cuánto les queda hasta su siguiente ingreso.
 
-Proyecto final de **Análisis de Algoritmos** (2026B), equipo **Pickled Pork Rinds**.
+Proyecto final de **Análisis de Algoritmos** (2026B), equipo **Pickled Pork Rinds**. 
 
 - App publicada: https://preoyectofinal.vercel.app/
 - Página del proyecto (reporte, resultados y evidencias): `proyecto.html`

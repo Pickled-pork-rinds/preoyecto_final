@@ -1,4 +1,4 @@
-// Ejecutar: node tests/algoritmos.test.js
+// Ejecutar: node tests/algoritmos.test.js 
 const assert = require('assert');
 const R = require('../js/resumen.js');
 const V = require('../js/voz.js');

@@ -1,4 +1,4 @@
-// SPRINT 3 - Dictado por voz. "Gasté 80 pesos en tacos" -> monto 80, categoría Comidas.
+// SPRINT 3 - Dictado por voz. "Gasté 80 pesos en tacos" -> monto 80, categoría Comidas. 
 (function (root) {
   const quitarAcentos = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 

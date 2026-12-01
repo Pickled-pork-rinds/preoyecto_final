@@ -1,4 +1,4 @@
-// SPRINT 3 - Escaneo de ticket con OCR (Tesseract.js, se carga solo al usarlo).
+// SPRINT 3 - Escaneo de ticket con OCR (Tesseract.js, se carga solo al usarlo). 
 // Del texto del ticket solo se busca el TOTAL (TOTAL, Total, total y sus errores típicos de OCR).
 (function (root) {
   const CDN = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';

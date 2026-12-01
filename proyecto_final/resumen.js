@@ -1,4 +1,4 @@
-// SPRINT 2 - Algoritmos del resumen. Funciones puras (se pueden probar con Node).
+// SPRINT 2 - Algoritmos del resumen. Funciones puras (se pueden probar con Node). 
 (function (root) {
   const DIA = 86400000;
   const DURACION = { semanal: 7, quincenal: 15, mensual: 30 };

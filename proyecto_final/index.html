@@ -37,6 +37,10 @@
           <input type="file" id="inputFoto" accept="image/*" capture="environment" hidden>
         </div>
         <p id="estadoCaptura" class="nota" role="status"></p>
+        <div id="bloquePreview" class="preview" hidden>
+          <img id="previewFoto" alt="Vista previa del ticket">
+          <button type="button" id="btnQuitarFoto">Quitar foto</button>
+        </div>
 
         <label>Monto ($)
           <input id="monto" type="number" inputmode="decimal" step="0.01" min="0.01" required>

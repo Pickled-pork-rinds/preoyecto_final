@@ -94,9 +94,6 @@
     const [y, m, d] = v.split('-').map(Number);
     return new Date(y, m - 1, d, 12).getTime();
   }
-  const fechaLegible = v => { const [y, m, d] = v.split('-').map(Number);
-    return new Date(y, m - 1, d).toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' }); };
-
   // Gasto compartido: muestra persona y porcentaje solo si se marca, y calcula tu parte al escribir
   function actualizarCompartido() {
     const on = $('compartido').checked;
@@ -136,6 +133,7 @@
       if (inicioForm) DB.guardarTiempo((Date.now() - inicioForm) / 1000);
       inicioForm = null;
       $('form').reset(); ponerFechaHoy(); actualizarCompartido();
+      $('btnQuitarFoto').click();
       $('estadoCaptura').textContent = 'Gasto guardado.';
       Avisos.pedirPermiso();
       pintarTodo();
@@ -158,18 +156,23 @@
       (msg, activo) => { if (msg) $('estadoCaptura').textContent = msg; $('btnVoz').classList.toggle('escuchando', !!activo); }
     );
 
-    // Foto
+    // Foto: vista previa y lectura del TOTAL (lo demás se captura a mano)
+    let urlPreview = null;
+    function quitarPreview() {
+      if (urlPreview) { URL.revokeObjectURL(urlPreview); urlPreview = null; }
+      $('previewFoto').removeAttribute('src'); $('bloquePreview').hidden = true;
+    }
+    $('btnQuitarFoto').onclick = () => { quitarPreview(); $('estadoCaptura').textContent = ''; };
     $('inputFoto').onchange = async e => {
       const f = e.target.files[0]; if (!f) return;
-      $('estadoCaptura').textContent = 'Leyendo ticket… puede tardar unos segundos.';
+      quitarPreview();
+      urlPreview = URL.createObjectURL(f);
+      $('previewFoto').src = urlPreview; $('bloquePreview').hidden = false;
+      $('estadoCaptura').textContent = 'Buscando el TOTAL… puede tardar unos segundos.';
       try {
         const r = await Foto.leerTicket(f);
-        prellenar({ monto: r.monto, categoria: r.categoria, nota: r.comercio, fecha: r.fecha });
-        const partes = [r.monto == null ? 'No pude leer el total, captura el monto a mano' : 'Total: ' + Resumen.dinero(r.monto)];
-        if (r.comercio) partes.push('Comercio: ' + r.comercio);
-        if (r.fecha) partes.push('Fecha: ' + fechaLegible(r.fecha));
-        partes.push('Categoría sugerida: ' + r.categoria);
-        $('estadoCaptura').textContent = partes.join(' · ') + '. Revisa y guarda.';
+        if (r.monto == null) $('estadoCaptura').textContent = 'No encontré la línea TOTAL. Revisa la foto y captura el monto a mano.';
+        else { prellenar({ monto: r.monto }); $('estadoCaptura').textContent = 'Total: ' + Resumen.dinero(r.monto) + '. Revisa y guarda.'; }
       } catch (err) { $('estadoCaptura').textContent = err.message; }
       e.target.value = '';
     };

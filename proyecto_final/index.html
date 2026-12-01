@@ -1,106 +1,291 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Gastos CUCEI</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Gastos CUCEI · Registra y controla tus gastos</title>
+  <meta name="description" content="App web para que estudiantes de CUCEI registren sus gastos en segundos y sepan cuánto les queda hasta su siguiente ingreso.">
+  <meta name="theme-color" content="#FFFFFF">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
+  <!-- Tema claro u oscuro antes de pintar (evita parpadeo) -->
+  <script>
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem('tema'); } catch (e) {}
+      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
 </head>
-<body>
-  <header>
-    <h1>Gastos CUCEI</h1>
-    <p class="sub">Equipo Pickled Pork Rinds</p>
+<body class="app">
+
+  <!-- ===== Encabezado ===== -->
+  <header class="app-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html" aria-label="Gastos CUCEI, inicio">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="8.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-dasharray="38 16" transform="rotate(-90 16 16)"/><circle cx="16" cy="16" r="2.6" fill="currentColor"/></svg>
+        </span>
+        <span class="brand-name">Gastos <span>CUCEI</span></span>
+      </a>
+
+      <nav class="tabs" id="nav" aria-label="Secciones de la app">
+        <button type="button" class="tab activo" data-vista="gastos">Gastos</button>
+        <button type="button" class="tab" data-vista="resumen">Resumen</button>
+        <button type="button" class="tab" data-vista="ajustes">Ajustes</button>
+      </nav>
+
+      <div class="header-actions">
+        <a class="btn btn-ghost btn-sm" href="proyecto.html">Proyecto</a>
+        <button type="button" class="btn-icon" id="btnTema" aria-label="Cambiar entre tema claro y oscuro">
+          <svg class="ico-sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          <svg class="ico-luna" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
+        </button>
+      </div>
+    </div>
   </header>
 
-  <nav id="nav">
-    <button data-vista="inicio" class="activo">Inicio</button>
-    <button data-vista="agregar">Agregar</button>
-    <button data-vista="resumen">Resumen</button>
-    <button data-vista="ajustes">Ajustes</button>
+  <main class="app-main">
+
+    <!-- ===================================================== -->
+    <!-- GASTOS: registro y lista (pantalla principal)         -->
+    <!-- ===================================================== -->
+    <section id="gastos" class="vista activa" aria-labelledby="tituloGastos">
+      <h1 id="tituloGastos" class="sr-only">Gastos</h1>
+      <div class="layout-gastos">
+
+        <!-- Formulario de registro -->
+        <form id="form" class="card form-card" autocomplete="off" novalidate>
+          <div class="card-head">
+            <div>
+              <h2 id="tituloForm">Nuevo gasto</h2>
+              <p class="card-sub" id="subForm">Captúralo a mano, por voz o con la foto del ticket.</p>
+            </div>
+          </div>
+
+          <div class="captura">
+            <button type="button" class="btn btn-secondary" id="btnVoz">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+              Dictar
+            </button>
+            <label class="btn btn-secondary" for="inputFoto">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+              Foto del ticket
+            </label>
+            <input type="file" id="inputFoto" accept="image/*" capture="environment" hidden>
+          </div>
+          <p id="estadoCaptura" class="estado" role="status" aria-live="polite"></p>
+
+          <div id="bloquePreview" class="preview" hidden>
+            <img id="previewFoto" alt="Vista previa del ticket">
+            <button type="button" class="btn btn-ghost btn-sm" id="btnQuitarFoto">Quitar foto</button>
+          </div>
+
+          <div class="field">
+            <label for="monto">Monto</label>
+            <div class="input-money">
+              <span aria-hidden="true">$</span>
+              <input id="monto" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="0.00" required>
+            </div>
+          </div>
+
+          <fieldset class="field">
+            <legend>Categoría</legend>
+            <div class="seg" id="categorias"></div>
+          </fieldset>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="fecha">Fecha</label>
+              <input id="fecha" class="input" type="date">
+            </div>
+            <div class="field">
+              <label for="nota">Nota <span class="opcional">(opcional)</span></label>
+              <input id="nota" class="input" type="text" maxlength="80" placeholder="Ej. tacos con Ana">
+            </div>
+          </div>
+
+          <label class="switch">
+            <input id="compartido" type="checkbox">
+            <span class="switch-ui" aria-hidden="true"></span>
+            <span>Gasto compartido</span>
+          </label>
+          <div id="bloqueCompartido" class="compartido" hidden>
+            <div class="field-row">
+              <div class="field">
+                <label for="persona">¿Con quién?</label>
+                <input id="persona" class="input" type="text" maxlength="40" placeholder="Nombre" disabled>
+              </div>
+              <div class="field">
+                <label for="porcentaje">Tu parte (%)</label>
+                <input id="porcentaje" class="input" type="number" inputmode="decimal" min="1" max="99" step="0.01" value="50" disabled>
+              </div>
+            </div>
+            <p id="partePreview" class="hint"></p>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary btn-block" id="btnGuardar">Guardar gasto</button>
+            <button type="button" class="btn btn-secondary" id="btnCancelar" hidden>Cancelar</button>
+          </div>
+          <p id="tiempoRegistro" class="hint hint-center"></p>
+        </form>
+
+        <!-- Lista de gastos -->
+        <div class="col-lista">
+          <div class="kpis" id="kpis">
+            <div class="kpi"><p class="kpi-label">Hoy</p><p class="kpi-value" id="kpiHoy">$0.00</p></div>
+            <div class="kpi"><p class="kpi-label">Esta semana</p><p class="kpi-value" id="kpiSemana">$0.00</p></div>
+            <div class="kpi"><p class="kpi-label">Este mes</p><p class="kpi-value" id="kpiMes">$0.00</p></div>
+          </div>
+
+          <div id="banner80" class="banner banner-warn" role="alert" hidden></div>
+
+          <div class="card lista-card">
+            <div class="card-head">
+              <div>
+                <h2>Gastos</h2>
+                <p class="card-sub" id="conteo">0 gastos</p>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnExportar">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+                Exportar CSV
+              </button>
+            </div>
+
+            <div class="filtros">
+              <div class="input-search">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+                <input id="fBuscar" type="search" placeholder="Buscar por nota o persona" aria-label="Buscar gastos">
+              </div>
+              <select id="fCategoria" class="input" aria-label="Filtrar por categoría"><option value="">Todas las categorías</option></select>
+              <select id="fPeriodo" class="input" aria-label="Filtrar por periodo">
+                <option value="todo">Todo</option>
+                <option value="semana">Esta semana</option>
+                <option value="mes" selected>Este mes</option>
+                <option value="mesPasado">Mes pasado</option>
+              </select>
+            </div>
+
+            <div id="lista" class="lista" aria-live="polite"></div>
+
+            <div class="lista-foot">
+              <span id="totalFiltro" class="lista-total"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- RESUMEN                                               -->
+    <!-- ===================================================== -->
+    <section id="resumen" class="vista" aria-labelledby="tituloResumen">
+      <div class="page-head">
+        <h1 id="tituloResumen">Resumen</h1>
+        <p id="resumenPeriodoTxt" class="card-sub"></p>
+      </div>
+
+      <div id="resumenSinAjustes" class="card empty-card" hidden>
+        <p class="empty-title">Configura tu ingreso para ver cuánto te queda</p>
+        <p class="card-sub">Con tu ingreso y la fecha del siguiente pago calculamos lo que llevas gastado y lo que puedes gastar al día.</p>
+        <button type="button" class="btn btn-primary" data-ir="ajustes">Ir a Ajustes</button>
+      </div>
+
+      <div id="resumenConAjustes" hidden>
+        <div class="kpis kpis-4">
+          <div class="kpi"><p class="kpi-label">Gastado en el periodo</p><p class="kpi-value" id="rGastado">$0.00</p></div>
+          <div class="kpi"><p class="kpi-label">Te queda</p><p class="kpi-value" id="rRestante">$0.00</p></div>
+          <div class="kpi"><p class="kpi-label">Días para tu ingreso</p><p class="kpi-value" id="rDias">0</p></div>
+          <div class="kpi"><p class="kpi-label">Puedes gastar al día</p><p class="kpi-value" id="rDiario">$0.00</p></div>
+        </div>
+        <div class="card progreso-card">
+          <div class="progreso-head"><span>Ingreso usado</span><b id="rPct">0 %</b></div>
+          <div class="progress"><div id="rBarra" class="progress-fill"></div></div>
+          <p class="hint" id="rIngresoTxt"></p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><div><h2>Por categoría</h2><p class="card-sub" id="catAlcance">Todo el historial</p></div></div>
+          <div id="porCategoria" class="barras"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div><h2>Promedio semanal</h2><p class="card-sub">Total ÷ semanas con gastos</p></div></div>
+          <p class="big-number" id="promSemanal">$0.00</p>
+          <p class="hint" id="persSemana"></p>
+          <p class="recomendacion" id="recomendacion"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- AJUSTES                                               -->
+    <!-- ===================================================== -->
+    <section id="ajustes" class="vista" aria-labelledby="tituloAjustes">
+      <div class="page-head">
+        <h1 id="tituloAjustes">Ajustes</h1>
+        <p class="card-sub">Tus datos se guardan solo en este navegador.</p>
+      </div>
+      <div class="grid-2">
+        <form id="formAjustes" class="card">
+          <div class="card-head"><div><h2>Ingreso</h2><p class="card-sub">Se usa para el resumen y el aviso del 80 %.</p></div></div>
+          <div class="field">
+            <label for="ingreso">Ingreso del periodo</label>
+            <div class="input-money"><span aria-hidden="true">$</span><input id="ingreso" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00" required></div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="frecuencia">Cada cuánto lo recibes</label>
+              <select id="frecuencia" class="input">
+                <option value="semanal">Semanal</option>
+                <option value="quincenal">Quincenal</option>
+                <option value="mensual">Mensual</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="siguiente">Siguiente ingreso</label>
+              <input id="siguiente" class="input" type="date" required>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary">Guardar ajustes</button>
+          <p id="estadoAjustes" class="estado" role="status"></p>
+        </form>
+
+        <div class="card">
+          <div class="card-head"><div><h2>Tus datos</h2><p class="card-sub">Descarga tus gastos o empieza de cero.</p></div></div>
+          <div class="stack">
+            <button type="button" class="btn btn-secondary" id="btnExportar2">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+              Exportar gastos (CSV)
+            </button>
+            <button type="button" class="btn btn-danger" id="btnBorrarTodo">Borrar todos los gastos</button>
+            <p class="hint" id="estadoBorrar"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Navegación inferior en celular -->
+  <nav class="bottom-nav" aria-label="Secciones de la app">
+    <button type="button" class="activo" data-vista="gastos">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Gastos
+    </button>
+    <button type="button" data-vista="resumen">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>Resumen
+    </button>
+    <button type="button" data-vista="ajustes">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Ajustes
+    </button>
   </nav>
 
-  <main>
-    <!-- SPRINT 1 (lista) + SPRINT 2 (avisos) -->
-    <section id="inicio" class="vista activa">
-      <div id="alerta80" class="alerta" hidden></div>
-      <div id="aviso" class="tarjeta"></div>
-      <h2>Gastos recientes</h2>
-      <ul id="lista" class="lista"></ul>
-    </section>
-
-    <!-- SPRINT 1 (formulario) + SPRINT 3 (voz y foto) -->
-    <section id="agregar" class="vista">
-      <form id="form" autocomplete="off">
-        <div class="captura">
-          <button type="button" id="btnVoz">Dictar por voz</button>
-          <label class="btn" for="inputFoto">Foto de ticket</label>
-          <input type="file" id="inputFoto" accept="image/*" capture="environment" hidden>
-        </div>
-        <p id="estadoCaptura" class="nota" role="status"></p>
-        <div id="bloquePreview" class="preview" hidden>
-          <img id="previewFoto" alt="Vista previa del ticket">
-          <button type="button" id="btnQuitarFoto">Quitar foto</button>
-        </div>
-
-        <label>Monto ($)
-          <input id="monto" type="number" inputmode="decimal" step="0.01" min="0.01" required>
-        </label>
-        <label>Categoría
-          <select id="categoria"></select>
-        </label>
-        <label>Fecha
-          <input id="fecha" type="date">
-        </label>
-        <label>Nota (opcional)
-          <input id="nota" type="text" maxlength="80">
-        </label>
-        <label class="check">
-          <input id="compartido" type="checkbox"> Gasto compartido
-        </label>
-        <div id="bloqueCompartido" hidden>
-          <label>¿Con quién lo compartes?
-            <input id="persona" type="text" maxlength="40" placeholder="Nombre de la persona" disabled>
-          </label>
-          <label>Tu porcentaje del gasto (%)
-            <input id="porcentaje" type="number" inputmode="decimal" min="1" max="99" step="0.01" value="50" disabled>
-          </label>
-          <p id="partePreview" class="nota"></p>
-        </div>
-        <button type="submit" class="primario">Guardar gasto</button>
-        <p id="tiempoRegistro" class="nota"></p>
-      </form>
-    </section>
-
-    <!-- SPRINT 2 -->
-    <section id="resumen" class="vista">
-      <div id="resumenDatos" class="rejilla"></div>
-      <h2>Por categoría</h2>
-      <div id="porCategoria"></div>
-    </section>
-
-    <!-- SPRINT 1 -->
-    <section id="ajustes" class="vista">
-      <form id="formAjustes">
-        <label>Ingreso del periodo ($)
-          <input id="ingreso" type="number" inputmode="decimal" step="0.01" min="0" required>
-        </label>
-        <label>Cada cuánto recibes dinero
-          <select id="frecuencia">
-            <option value="semanal">Semanal</option>
-            <option value="quincenal">Quincenal</option>
-            <option value="mensual">Mensual</option>
-          </select>
-        </label>
-        <label>Fecha de tu siguiente ingreso
-          <input id="siguiente" type="date" required>
-        </label>
-        <button type="submit" class="primario">Guardar ajustes</button>
-        <p id="estadoAjustes" class="nota" role="status"></p>
-      </form>
-      <button id="btnBorrarTodo" class="peligro" type="button">Borrar todos los gastos</button>
-    </section>
-
-  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="js/db.js"></script>
   <script src="js/resumen.js"></script>

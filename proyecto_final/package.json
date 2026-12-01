@@ -1,0 +1,11 @@
+{
+  "name": "gastos-cucei",
+  "version": "1.0.0",
+  "private": true,
+  "description": "App web de control de gastos para estudiantes de CUCEI. Proyecto final de Análisis de Algoritmos 2026B, equipo Pickled Pork Rinds.",
+  "scripts": {
+    "test": "node tests/algoritmos.test.js && node tests/estrategias.test.js",
+    "bench": "node bench/comparar.js"
+  },
+  "license": "MIT"
+}

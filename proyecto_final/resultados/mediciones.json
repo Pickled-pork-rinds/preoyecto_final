@@ -1,0 +1,469 @@
+{
+  "entorno": {
+    "fecha": "2026-12-01T03:37:07.294Z",
+    "node": "v22.23.4",
+    "sistema": "Linux 6.18.44-fc-v1045 (x64)",
+    "procesador": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "nucleos": 2,
+    "memoriaGB": 8,
+    "zonaHoraria": "America/Mexico_City"
+  },
+  "estrategias": [
+    {
+      "clave": "lineal",
+      "nombre": "Recorrido lineal",
+      "tecnica": "Fuerza bruta"
+    },
+    {
+      "clave": "binaria",
+      "nombre": "Ordenar + búsqueda binaria",
+      "tecnica": "Divide y vencerás"
+    },
+    {
+      "clave": "tabla",
+      "nombre": "Tabla acumulada por día",
+      "tecnica": "Programación dinámica"
+    }
+  ],
+  "escala": [
+    {
+      "n": 1000,
+      "q": 1,
+      "lineal": {
+        "preparar": 0.000232999911531806,
+        "consultar": 0.0034410000080242753,
+        "total": 0.003910999977961183,
+        "repeticiones": 9
+      },
+      "binaria": {
+        "preparar": 0.3297869999660179,
+        "consultar": 0.0006970000686123967,
+        "total": 0.3304840000346303,
+        "repeticiones": 9
+      },
+      "tabla": {
+        "preparar": 0.2961779999313876,
+        "consultar": 0.0015520000597462058,
+        "total": 0.2974299999186769,
+        "repeticiones": 9
+      },
+      "verificado": true
+    },
+    {
+      "n": 1000,
+      "q": 10,
+      "lineal": {
+        "preparar": 0.00012599991168826818,
+        "consultar": 0.03753400000277907,
+        "total": 0.03766500006895512,
+        "repeticiones": 9
+      },
+      "binaria": {
+        "preparar": 0.23256200004834682,
+        "consultar": 0.0011679999297484756,
+        "total": 0.2337299999780953,
+        "repeticiones": 9
+      },
+      "tabla": {
+        "preparar": 0.17387100006453693,
+        "consultar": 0.0038109999150037766,
+        "total": 0.18461699993349612,
+        "repeticiones": 9
+      },
+      "verificado": true
+    },
+    {
+      "n": 1000,
+      "q": 100,
+      "lineal": {
+        "preparar": 0.00017899996601045132,
+        "consultar": 0.6606810000957921,
+        "total": 0.6607990000629798,
+        "repeticiones": 9
+      },
+      "binaria": {
+        "preparar": 0.23380899999756366,
+        "consultar": 0.012114000041037798,
+        "total": 0.2450199999148026,
+        "repeticiones": 9
+      },
+      "tabla": {
+        "preparar": 0.17330000002402812,
+        "consultar": 0.033906999975442886,
+        "total": 0.2070839999942109,
+        "repeticiones": 9
+      },
+      "verificado": true
+    },
+    {
+      "n": 1000,
+      "q": 1000,
+      "lineal": {
+        "preparar": 0.00044899992644786835,
+        "consultar": 7.512898999964818,
+        "total": 7.513327999971807,
+        "repeticiones": 9
+      },
+      "binaria": {
+        "preparar": 0.22717999992892146,
+        "consultar": 0.17527200002223253,
+        "total": 0.39954200002830476,
+        "repeticiones": 9
+      },
+      "tabla": {
+        "preparar": 0.17102300003170967,
+        "consultar": 0.35194700001738966,
+        "total": 0.5520059999544173,
+        "repeticiones": 9
+      },
+      "verificado": true
+    },
+    {
+      "n": 10000,
+      "q": 1,
+      "lineal": {
+        "preparar": 0.00016499997582286596,
+        "consultar": 0.054964000009931624,
+        "total": 0.05962900002487004,
+        "repeticiones": 9
+      },
+      "binaria": {
+        "preparar": 3.0559529999736696,
+        "consultar": 0.0008559999987483025,
+        "total": 3.056792000075802,
+        "repeticiones": 9
+      },
+      "tabla": {
+        "preparar": 2.4644800000824034,
+        "consultar": 0.0017509999452158809,
+        "total": 2.4662310000276193,
+        "repeticiones": 9
+      },
+      "verificado": true
+    },
+    {
+      "n": 10000,
+      "q": 10,
+      "lineal": {
+        "preparar": 0.00018900004215538502,
+        "consultar": 0.6073300000280142,
+        "total": 0.6075150000397116,
+        "repeticiones": 9
+      },
+      "binaria": {
+        "preparar": 3.0983390000183135,
+        "consultar": 0.003127999952994287,
+        "total": 3.1011530000250787,
+        "repeticiones": 9
+      },
+      "tabla": {
+        "preparar": 1.7440879999194294,
+        "consultar": 0.0050490000285208225,
+        "total": 1.7491369999479502,
+        "repeticiones": 9
+      },
+      "verificado": true
+    },
+    {
+      "n": 10000,
+      "q": 100,
+      "lineal": {
+        "preparar": 0.0005840000230818987,
+        "consultar": 7.460882999934256,
+        "total": 7.461356999934651,
+        "repeticiones": 9
+      },
+      "binaria": {
+        "preparar": 3.025147999986075,
+        "consultar": 0.023782999953255057,
+        "total": 3.0576679999940097,
+        "repeticiones": 9
+      },
+      "tabla": {
+        "preparar": 1.8051859999541193,
+        "consultar": 0.03805700002703816,
+        "total": 1.84205400000792,
+        "repeticiones": 9
+      },
+      "verificado": true
+    },
+    {
+      "n": 10000,
+      "q": 1000,
+      "lineal": {
+        "preparar": 0.0009510000236332417,
+        "consultar": 73.70443200005684,
+        "total": 73.70584199996665,
+        "repeticiones": 5
+      },
+      "binaria": {
+        "preparar": 3.0412720000604168,
+        "consultar": 0.255187000031583,
+        "total": 3.298145000007935,
+        "repeticiones": 9
+      },
+      "tabla": {
+        "preparar": 1.7225020000478253,
+        "consultar": 0.35993799997959286,
+        "total": 2.104399000061676,
+        "repeticiones": 9
+      },
+      "verificado": true
+    },
+    {
+      "n": 100000,
+      "q": 1,
+      "lineal": {
+        "preparar": 0.0005699999164789915,
+        "consultar": 0.7446169999893755,
+        "total": 0.7453009999589995,
+        "repeticiones": 9
+      },
+      "binaria": {
+        "preparar": 49.23842599999625,
+        "consultar": 0.004721000092104077,
+        "total": 49.24374299996998,
+        "repeticiones": 9
+      },
+      "tabla": {
+        "preparar": 18.502941000042483,
+        "consultar": 0.00527600001078099,
+        "total": 18.508567000040784,
+        "repeticiones": 9
+      },
+      "verificado": true
+    },
+    {
+      "n": 100000,
+      "q": 10,
+      "lineal": {
+        "preparar": 0.0008089999901130795,
+        "consultar": 7.908832999994047,
+        "total": 7.909746999968775,
+        "repeticiones": 9
+      },
+      "binaria": {
+        "preparar": 44.24464900000021,
+        "consultar": 0.011000000056810677,
+        "total": 44.25569000001997,
+        "repeticiones": 9
+      },
+      "tabla": {
+        "preparar": 18.029378999955952,
+        "consultar": 0.007971000042743981,
+        "total": 18.040711999987252,
+        "repeticiones": 9
+      },
+      "verificado": true
+    },
+    {
+      "n": 100000,
+      "q": 100,
+      "lineal": {
+        "preparar": 0.0009210000280290842,
+        "consultar": 87.84158799995203,
+        "total": 87.84287799999584,
+        "repeticiones": 5
+      },
+      "binaria": {
+        "preparar": 46.822626999928616,
+        "consultar": 0.05212100001517683,
+        "total": 46.87460600002669,
+        "repeticiones": 9
+      },
+      "tabla": {
+        "preparar": 18.91560099995695,
+        "consultar": 0.04372099996544421,
+        "total": 18.95924500003457,
+        "repeticiones": 9
+      },
+      "verificado": true
+    },
+    {
+      "n": 100000,
+      "q": 1000,
+      "lineal": {
+        "preparar": 0.0009960000170394778,
+        "consultar": 900.4716890000273,
+        "total": 900.4726850000443,
+        "repeticiones": 3
+      },
+      "binaria": {
+        "preparar": 47.47993300005328,
+        "consultar": 0.4055330000119284,
+        "total": 47.86775600002147,
+        "repeticiones": 9
+      },
+      "tabla": {
+        "preparar": 17.947905000066385,
+        "consultar": 0.3929490000009537,
+        "total": 18.45140799996443,
+        "repeticiones": 9
+      },
+      "verificado": true
+    },
+    {
+      "n": 1000000,
+      "q": 1,
+      "lineal": {
+        "preparar": 0.0011450001038610935,
+        "consultar": 10.40720599994529,
+        "total": 10.408351000049151,
+        "repeticiones": 9
+      },
+      "binaria": {
+        "preparar": 904.585430999985,
+        "consultar": 0.0073250000132247806,
+        "total": 904.5934589999961,
+        "repeticiones": 3
+      },
+      "tabla": {
+        "preparar": 184.9811739999568,
+        "consultar": 0.008318000007420778,
+        "total": 184.99060099991038,
+        "repeticiones": 5
+      },
+      "verificado": true
+    },
+    {
+      "n": 1000000,
+      "q": 10,
+      "lineal": {
+        "preparar": 0.0011439999798312783,
+        "consultar": 110.62461800000165,
+        "total": 110.62569800007623,
+        "repeticiones": 5
+      },
+      "binaria": {
+        "preparar": 854.4354520000052,
+        "consultar": 0.02661999990232289,
+        "total": 854.4593720000703,
+        "repeticiones": 3
+      },
+      "tabla": {
+        "preparar": 180.07695500005502,
+        "consultar": 0.012884999974630773,
+        "total": 180.08984000002965,
+        "repeticiones": 5
+      },
+      "verificado": true
+    },
+    {
+      "n": 1000000,
+      "q": 100,
+      "lineal": {
+        "preparar": 0.0012169999536126852,
+        "consultar": 1144.7099750000052,
+        "total": 1144.7111919999588,
+        "repeticiones": 3
+      },
+      "binaria": {
+        "preparar": 854.5067509999499,
+        "consultar": 0.14643999992404133,
+        "total": 854.6481199999107,
+        "repeticiones": 3
+      },
+      "tabla": {
+        "preparar": 186.89575700007845,
+        "consultar": 0.049399000010453165,
+        "total": 186.96806400001515,
+        "repeticiones": 5
+      },
+      "verificado": true
+    },
+    {
+      "n": 1000000,
+      "q": 1000,
+      "lineal": {
+        "preparar": 0.0012620000634342432,
+        "consultar": 11651.87290899991,
+        "total": 11651.874170999974,
+        "repeticiones": 3
+      },
+      "binaria": {
+        "preparar": 1006.9367489999859,
+        "consultar": 0.6677030000137165,
+        "total": 1007.5903900000267,
+        "repeticiones": 3
+      },
+      "tabla": {
+        "preparar": 188.29716700001154,
+        "consultar": 0.38637299998663366,
+        "total": 189.15210900001694,
+        "repeticiones": 5
+      },
+      "verificado": true
+    }
+  ],
+  "porConsulta": [
+    {
+      "n": 1000,
+      "lineal": 6.796490000002087,
+      "binaria": 0.21951403000042774,
+      "tabla": 0.4525667000003159
+    },
+    {
+      "n": 10000,
+      "lineal": 82.01044699999038,
+      "binaria": 0.2773406699998304,
+      "tabla": 0.3581823600002099
+    },
+    {
+      "n": 100000,
+      "lineal": 895.3914479999803,
+      "binaria": 0.3309753999998793,
+      "tabla": 0.43249697000021115
+    },
+    {
+      "n": 1000000,
+      "lineal": 11088.648119999561,
+      "binaria": 0.5591029999998864,
+      "tabla": 0.38606147999991663
+    }
+  ],
+  "usoApp": [
+    {
+      "n": 100,
+      "consultas": 6,
+      "lineal": 2.001946500001941,
+      "binaria": 11.305599700001766,
+      "tabla": 23.533850650000385
+    },
+    {
+      "n": 365,
+      "consultas": 6,
+      "lineal": 5.595653849997325,
+      "binaria": 49.465767349995446,
+      "tabla": 72.9369199000008
+    },
+    {
+      "n": 1000,
+      "consultas": 6,
+      "lineal": 14.088496350002242,
+      "binaria": 203.62966160000067,
+      "tabla": 193.1538314000005
+    }
+  ],
+  "cruce": [
+    {
+      "n": 1000,
+      "binaria": 35,
+      "tabla": 27
+    },
+    {
+      "n": 10000,
+      "binaria": 38,
+      "tabla": 22
+    },
+    {
+      "n": 100000,
+      "binaria": 54,
+      "tabla": 21
+    },
+    {
+      "n": 1000000,
+      "binaria": 91,
+      "tabla": 17
+    }
+  ]
+}

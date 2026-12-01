@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gastos CUCEI · Evidencia técnica del proyecto</title>
+  <meta name="description" content="Reporte web del proyecto final de Análisis de Algoritmos 2026B: problema, estrategias, metodología, resultados y evidencias.">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <script>
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem('tema'); } catch (e) {}
+      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
+</head>
+<body class="doc-body">
+
+  <header class="app-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html" aria-label="Ir a la app">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="8.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-dasharray="38 16" transform="rotate(-90 16 16)"/><circle cx="16" cy="16" r="2.6" fill="currentColor"/></svg></span>
+        <span class="brand-name">Gastos <span>CUCEI</span></span>
+      </a>
+      <nav class="doc-nav" aria-label="Secciones del reporte">
+        <a href="#problema">Problema</a>
+        <a href="#estrategias">Estrategias</a>
+        <a href="#metodologia">Metodología</a>
+        <a href="#resultados">Resultados</a>
+        <a href="#conclusiones">Conclusiones</a>
+        <a href="#evidencias">Evidencias</a>
+      </nav>
+      <div class="header-actions">
+        <a class="btn btn-primary btn-sm" href="index.html">Abrir la app</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="doc-main">
+
+    <section class="doc-hero">
+      <p class="eyebrow">Análisis de Algoritmos · Proyecto final 2026B · CUCEI, UdG</p>
+      <h1>Gastos CUCEI: una app de gastos para estudiantes y tres formas de calcular cuánto gastaste</h1>
+      <p class="lead">Esta página es la evidencia técnica del proyecto. Explica el problema, la app que construimos, las tres estrategias que comparamos, cómo las medimos, qué resultó y cuál conviene usar en cada caso.</p>
+      <div class="acciones-hero">
+        <a class="btn btn-primary" href="index.html">Abrir la app</a>
+        <a class="btn btn-secondary" href="docs/Reporte_Final_Gastos_CUCEI.pdf">Leer el reporte (PDF)</a>
+        <a class="btn btn-secondary" href="https://github.com/Pickled-pork-rinds/preoyecto_final" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="width:14px;height:14px;display:inline-block;vertical-align:-2px;margin-right:4px"><path d="M12 .5A11.5 11.5 0 0 0 8.4 22.9c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.7.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.1v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z"/></svg>Repositorio</a>
+      </div>
+      <dl class="meta-grid">
+        <div><dt>Equipo</dt><dd>Pickled Pork Rinds (4)</dd></div>
+        <div><dt>Estrategias comparadas</dt><dd>3</dd></div>
+        <div><dt>Casos de prueba</dt><dd>1 545 + 45 comprobaciones</dd></div>
+        <div><dt>Historial</dt><dd>55 commits, 3–30 nov</dd></div>
+      </dl>
+    </section>
+
+    <!-- 1. Problema y equipo -->
+    <section class="doc-sec" id="problema">
+      <h2><span class="num">01</span>Problema y equipo</h2>
+      <p>Los estudiantes de CUCEI reciben un ingreso limitado cada semana, quincena o mes, pero gastan todos los días en transporte, comida y material escolar. Llevar la cuenta de memoria, en notas o en una hoja de cálculo exige capturar cada gasto, y por eso se abandona: el dinero se acaba antes del siguiente ingreso y los gastos pequeños pasan desapercibidos.</p>
+      <p>Construimos una app web para registrar un gasto en segundos (a mano, por voz o con la foto del ticket) y ver cuánto llevas gastado y cuánto te queda. Detrás de cada pantalla hay una pregunta que la app responde muchas veces: <b>¿cuánto gasté entre una fecha y otra?</b> (en el periodo actual, en esta semana y en las semanas anteriores para el promedio). Esa consulta es el problema algorítmico que comparamos.</p>
+      <div class="cards-4">
+        <div class="card persona-card"><span class="ini">JM</span><h3>Juan Manuel Murillo López</h3><p>Datos y resumen con promedio semanal</p><a href="https://github.com/juanmanuel782" target="_blank" rel="noopener">@juanmanuel782</a></div>
+        <div class="card persona-card"><span class="ini">EC</span><h3>Erin Fernando Cuellar Gonzalez</h3><p>Pantallas de registro, voz y escaneo de tickets</p><a href="https://github.com/erincuellar2159" target="_blank" rel="noopener">@erincuellar2159</a></div>
+        <div class="card persona-card"><span class="ini">BV</span><h3>Brian Ulises Vazquez Hernandez</h3><p>Recomendación, avisos y mediciones</p><a href="https://github.com/brianvazquez999" target="_blank" rel="noopener">@brianvazquez999</a></div>
+        <div class="card persona-card"><span class="ini">FQ</span><h3>Francisco Javier Quintero Magaña</h3><p>Encuesta, pruebas, piloto y reporte</p><a href="https://github.com/franciscoquintero2035-desk" target="_blank" rel="noopener">@franciscoquintero2035-desk</a></div>
+      </div>
+    </section>
+
+    <!-- 2. La app -->
+    <section class="doc-sec" id="app">
+      <h2><span class="num">02</span>La aplicación</h2>
+      <div class="prose">
+        <p>La pantalla principal es el registro y la lista de gastos. No pide cuenta ni datos bancarios: todo se guarda en el navegador (localStorage).</p>
+        <ul>
+          <li><b>Registro:</b> monto, categoría (Personales, Universidad, Transporte, Comidas, Médicos), fecha y nota. Se puede editar y borrar (con opción de deshacer).</li>
+          <li><b>Gasto compartido:</b> con quién y qué porcentaje pagas; todos los cálculos cuentan solo tu parte.</li>
+          <li><b>Captura rápida:</b> dictado por voz (“gasté 80 pesos en tacos”) y foto del ticket, que busca solo la línea TOTAL y muestra la vista previa.</li>
+          <li><b>Lista:</b> agrupada por día, con búsqueda, filtros por categoría y periodo, totales y exportación a CSV.</li>
+          <li><b>Resumen y ajustes:</b> gastado, restante, gasto diario sugerido, promedio semanal, recomendación y aviso al 80 % del ingreso.</li>
+        </ul>
+      </div>
+      <div class="shot"><img src="img/app-gastos.png" alt="Pantalla principal de la app: formulario de nuevo gasto y lista de gastos agrupada por día" loading="lazy"></div>
+    </section>
+
+    <!-- 3. Estrategias -->
+    <section class="doc-sec" id="estrategias">
+      <h2><span class="num">03</span>Estrategias implementadas</h2>
+      <p>Las tres resuelven la misma consulta, “total gastado en el intervalo [inicio, fin)”, y cuentan solo tu parte de los gastos compartidos. Cada una tiene un paso de preparación, que se hace una vez, y un paso de consulta, que se repite. El código está en <code>js/estrategias.js</code>.</p>
+      <div class="cards-3">
+        <article class="card est-card">
+          <span class="tag">Fuerza bruta</span>
+          <h3>E1 · Recorrido lineal</h3>
+          <p>Para cada consulta recorre todos los gastos y suma los que caen en el intervalo. Es el algoritmo base del Checkpoint 1 (el mismo recorrido que usan <code>totalPorCategoria</code> y <code>promedioSemanal</code>).</p>
+          <dl><dt>Preparar</dt><dd>O(1)</dd><dt>Consultar</dt><dd>O(n)</dd><dt>Agregar gasto</dt><dd>O(1)</dd><dt>Memoria extra</dt><dd>O(1)</dd></dl>
+        </article>
+        <article class="card est-card">
+          <span class="tag">Divide y vencerás</span>
+          <h3>E2 · Ordenar + búsqueda binaria</h3>
+          <p>Ordena los gastos por fecha y guarda sus sumas acumuladas. Cada consulta busca con búsqueda binaria dónde empieza y dónde termina el intervalo y resta dos sumas.</p>
+          <dl><dt>Preparar</dt><dd>O(n log n)</dd><dt>Consultar</dt><dd>O(log n)</dd><dt>Agregar gasto</dt><dd>O(n)</dd><dt>Memoria extra</dt><dd>O(n)</dd></dl>
+        </article>
+        <article class="card est-card">
+          <span class="tag">Programación dinámica</span>
+          <h3>E3 · Tabla acumulada por día</h3>
+          <p>Suma lo gastado en cada día y construye la tabla T[d] = T[d−1] + gasto del día d. Una consulta de días completos es una resta: T[fin] − T[inicio].</p>
+          <dl><dt>Preparar</dt><dd>O(n + D)</dd><dt>Consultar</dt><dd>O(1)</dd><dt>Agregar gasto</dt><dd>O(D)</dd><dt>Memoria extra</dt><dd>O(D)</dd></dl>
+        </article>
+      </div>
+      <p class="tabla-nota">n = número de gastos; D = días entre el primer y el último gasto (365 en los experimentos). E3 solo responde intervalos de días completos, que es lo que usa la app (periodos y semanas empiezan a medianoche).</p>
+      <pre class="codigo">// E2: consulta en O(log n)
+consultar({ fechas, acumulado }, ini, fin) {
+  const a = cotaInferior(fechas, ini);   // primer gasto con fecha &gt;= ini
+  const b = cotaInferior(fechas, fin);   // primer gasto con fecha &gt;= fin
+  return b &gt; a ? acumulado[b] - acumulado[a] : 0;
+}</pre>
+    </section>
+
+    <!-- 4. Metodología -->
+    <section class="doc-sec" id="metodologia">
+      <h2><span class="num">04</span>Metodología experimental</h2>
+      <div class="prose">
+        <ul>
+          <li><b>Datos:</b> gastos sintéticos con generador pseudoaleatorio con semilla (mulberry32), así que cada corrida usa exactamente los mismos datos. Fechas a lo largo de 2026, montos de $10 a $500, cinco categorías y 20 % de gastos compartidos (tu parte entre 25 % y 75 %).</li>
+          <li><b>Consultas:</b> intervalos de 1 a 60 días que empiezan a medianoche, como las semanas y los periodos de la app.</li>
+          <li><b>Experimento A (escala):</b> n = 1 000, 10 000, 100 000 y 1 000 000 gastos; q = 1, 10, 100 y 1 000 consultas. Se mide el tiempo de preparar, el de consultar y el total.</li>
+          <li><b>Experimento B (uso real):</b> cada vez que se pinta la pantalla los datos pudieron cambiar, así que se prepara de nuevo y se hacen 6 consultas, con 100, 365 y 1 000 gastos (de unos meses a un par de años de uso).</li>
+          <li><b>Métricas:</b> tiempo en milisegundos con <code>process.hrtime</code>; mediana de 3 a 9 repeticiones después de calentar el compilador; microsegundos por consulta con 50 a 100 000 consultas; punto de cruce (desde cuántas consultas conviene preparar).</li>
+          <li><b>Verificación:</b> en cada configuración las tres estrategias deben dar el mismo total, si no, la medición se detiene. Además, <code>tests/estrategias.test.js</code> revisa 1 545 casos: un ejemplo calculado a mano, lista vacía, un solo gasto, bordes a medianoche, rango vacío o invertido, cambio de horario de verano y datos aleatorios.</li>
+          <li><b>Entorno:</b> Intel(R) Xeon(R) Processor @ 2.10GHz, 2 núcleos, 8 GB de RAM, Linux 6.18.44-fc-v1045 (x64), Node.js v22.23.4, zona horaria America/Mexico_City.</li>
+        </ul>
+      </div>
+      <p>Para repetirlo: <code>npm test</code> y <code>npm run bench</code> (guarda <code>resultados/mediciones.json</code> y los CSV).</p>
+    </section>
+
+    <!-- 5. Resultados -->
+    <section class="doc-sec" id="resultados">
+      <h2><span class="num">05</span>Resultados</h2>
+      <p>El recorrido lineal (E1) crece en línea recta con n × q: con 1 000 000 de gastos pasa de 10.41 ms con una consulta a 11 651.9 ms con mil. E2 y E3 pagan casi todo al preparar y después responden en menos de un microsegundo, sin importar q.</p>
+      <figure class="fig"><img src="img/fig1_total_vs_n.png" alt="Tiempo total contra número de gastos para 1 y 1000 consultas" loading="lazy"><figcaption>Figura 1. Tiempo total contra número de gastos. Con una consulta gana E1; con mil, E3 y E2.</figcaption></figure>
+      <figure class="fig"><img src="img/fig2_total_vs_q.png" alt="Tiempo total contra número de consultas" loading="lazy"><figcaption>Figura 2. Tiempo total contra número de consultas. E1 cruza a E3 entre 10 y 100 consultas.</figcaption></figure>
+      <figure class="fig"><img src="img/fig3_preparar_consulta.png" alt="Tiempo de preparación y tiempo por consulta" loading="lazy"><figcaption>Figura 3. Preparación (izquierda) y costo de cada consulta (derecha). Ordenar (E2) cuesta más que llenar la tabla (E3).</figcaption></figure>
+      <figure class="fig"><img src="img/fig4_uso_app.png" alt="Tiempo por pantalla en el uso real de la app" loading="lazy"><figcaption>Figura 4. Uso real de la app: con pocos gastos y pocas consultas, E1 es la más rápida.</figcaption></figure>
+
+      <h3>Tabla 1. Tiempo total en milisegundos (mediana)</h3>
+      <div class="tabla-wrap"><table class="tabla"><thead><tr><th>n (gastos)</th><th>q (consultas)</th><th>E1 · Recorrido lineal</th><th>E2 · Ordenar + búsqueda binaria</th><th>E3 · Tabla por día</th></tr></thead><tbody><tr><td>1 000</td><td>1</td><td class="mejor">0.004</td><td class="">0.330</td><td class="">0.297</td></tr><tr><td>1 000</td><td>10</td><td class="mejor">0.038</td><td class="">0.234</td><td class="">0.185</td></tr><tr><td>1 000</td><td>100</td><td class="">0.661</td><td class="">0.245</td><td class="mejor">0.207</td></tr><tr><td>1 000</td><td>1 000</td><td class="">7.51</td><td class="mejor">0.400</td><td class="">0.552</td></tr><tr><td>10 000</td><td>1</td><td class="mejor">0.060</td><td class="">3.06</td><td class="">2.47</td></tr><tr><td>10 000</td><td>10</td><td class="mejor">0.608</td><td class="">3.10</td><td class="">1.75</td></tr><tr><td>10 000</td><td>100</td><td class="">7.46</td><td class="">3.06</td><td class="mejor">1.84</td></tr><tr><td>10 000</td><td>1 000</td><td class="">73.71</td><td class="">3.30</td><td class="mejor">2.10</td></tr><tr><td>100 000</td><td>1</td><td class="mejor">0.745</td><td class="">49.24</td><td class="">18.51</td></tr><tr><td>100 000</td><td>10</td><td class="mejor">7.91</td><td class="">44.26</td><td class="">18.04</td></tr><tr><td>100 000</td><td>100</td><td class="">87.84</td><td class="">46.87</td><td class="mejor">18.96</td></tr><tr><td>100 000</td><td>1 000</td><td class="">900.5</td><td class="">47.87</td><td class="mejor">18.45</td></tr><tr><td>1 000 000</td><td>1</td><td class="mejor">10.41</td><td class="">904.6</td><td class="">185.0</td></tr><tr><td>1 000 000</td><td>10</td><td class="mejor">110.6</td><td class="">854.5</td><td class="">180.1</td></tr><tr><td>1 000 000</td><td>100</td><td class="">1 144.7</td><td class="">854.6</td><td class="mejor">187.0</td></tr><tr><td>1 000 000</td><td>1 000</td><td class="">11 651.9</td><td class="">1 007.6</td><td class="mejor">189.2</td></tr></tbody></table></div>
+      <p class="tabla-nota">En negritas, la estrategia más rápida en cada fila. Con tiempos menores a 1 ms el ruido de medición pesa más.</p>
+
+      <h3>Tabla 2. Preparación y costo por consulta</h3>
+      <div class="tabla-wrap"><table class="tabla"><thead><tr><th>n (gastos)</th><th>Preparar E2 (ms)</th><th>Preparar E3 (ms)</th><th>Consulta E1 (µs)</th><th>Consulta E2 (µs)</th><th>Consulta E3 (µs)</th></tr></thead><tbody><tr><td>1 000</td><td>0.330</td><td>0.296</td><td>6.80</td><td>0.220</td><td>0.453</td></tr><tr><td>10 000</td><td>3.06</td><td>2.46</td><td>82.01</td><td>0.277</td><td>0.358</td></tr><tr><td>100 000</td><td>49.24</td><td>18.50</td><td>895.4</td><td>0.331</td><td>0.432</td></tr><tr><td>1 000 000</td><td>904.6</td><td>185.0</td><td>11 088.6</td><td>0.559</td><td>0.386</td></tr></tbody></table></div>
+
+      <h3>Tabla 3. Uso real: microsegundos por pantalla (preparar + 6 consultas)</h3>
+      <div class="tabla-wrap"><table class="tabla"><thead><tr><th>n (gastos)</th><th>E1 · Recorrido lineal (µs)</th><th>E2 · Ordenar + búsqueda binaria (µs)</th><th>E3 · Tabla por día (µs)</th></tr></thead><tbody><tr><td>100</td><td class="mejor">2.0</td><td class="">11.3</td><td class="">23.5</td></tr><tr><td>365</td><td class="mejor">5.6</td><td class="">49.5</td><td class="">72.9</td></tr><tr><td>1 000</td><td class="mejor">14.1</td><td class="">203.6</td><td class="">193.2</td></tr></tbody></table></div>
+
+      <h3>Tabla 4. Punto de cruce frente a E1</h3>
+      <div class="tabla-wrap"><table class="tabla"><thead><tr><th>n (gastos)</th><th>E2 conviene desde (consultas)</th><th>E3 conviene desde (consultas)</th></tr></thead><tbody><tr><td>1 000</td><td>35</td><td>27</td></tr><tr><td>10 000</td><td>38</td><td>22</td></tr><tr><td>100 000</td><td>54</td><td>21</td></tr><tr><td>1 000 000</td><td>91</td><td>17</td></tr></tbody></table></div>
+      <p class="tabla-nota">Calculado con los tiempos medidos: tiempo de preparar ÷ ahorro por consulta.</p>
+    </section>
+
+    <!-- 6. Conclusiones -->
+    <section class="doc-sec" id="conclusiones">
+      <h2><span class="num">06</span>Comparación y conclusiones</h2>
+      <div class="prose">
+        <ul>
+          <li><b>Para la app conviene E1.</b> Un estudiante tiene cientos de gastos, no millones, y cada pantalla hace unas 6 consultas sobre datos que cambian con cada registro. Ahí E1 tarda 5.6 µs con 365 gastos, contra 49.5 µs de E2 y 72.9 µs de E3 (Tabla 3). Preparar no se recupera con tan pocas consultas.</li>
+          <li><b>E3 conviene con muchas consultas sobre los mismos datos.</b> A partir de unas 17–27 consultas supera a E1 (Tabla 4), y su consulta cuesta lo mismo con mil que con un millón de gastos. Sirve, por ejemplo, para un reporte anual o para gráficas día por día. Su límite es que solo responde días completos y su memoria crece con los días del historial.</li>
+          <li><b>E2 es la opción general cuando importa la hora exacta.</b> No depende de la granularidad de días, pero ordenar es el paso más caro: necesita entre 35 y 91 consultas para superar a E1, y con 1 000 000 de gastos tarda unas 5 veces más en preparar que E3.</li>
+          <li><b>Ninguna técnica sirve para todo.</b> La elección depende de cuántas consultas se repiten sobre los mismos datos y de qué tan seguido cambian. Por eso la app se queda con el recorrido lineal y las otras dos quedan documentadas para cuando el volumen lo justifique.</li>
+        </ul>
+      </div>
+      <p class="callout">Limitaciones: los datos son sintéticos y las mediciones se hicieron en un solo equipo con Node.js; en el navegador de un celular los tiempos absolutos serán mayores, pero el orden entre estrategias debe mantenerse. Vale la pena repetir <code>npm run bench</code> en las computadoras del equipo antes de presentar.</p>
+    </section>
+
+    <!-- 7. Enlaces -->
+    <section class="doc-sec" id="enlaces">
+      <h2><span class="num">07</span>Enlaces</h2>
+      <div class="links-grid">
+        <a class="link-card" href="https://preoyectofinal.vercel.app/" target="_blank" rel="noopener"><p>Despliegue (Vercel)</p><p>preoyectofinal.vercel.app/</p></a>
+        <a class="link-card" href="https://github.com/Pickled-pork-rinds/preoyecto_final" target="_blank" rel="noopener"><p>Repositorio (GitHub)</p><p>Pickled-pork-rinds/preoyecto_final</p></a>
+        <a class="link-card" href="docs/Reporte_Final_Gastos_CUCEI.pdf"><p>Reporte</p><p>PDF · <span style="font-weight:500">también en </span>Word</p></a>
+        <a class="link-card" href="resultados/mediciones.csv"><p>Datos de las mediciones</p><p>mediciones.csv</p></a>
+        <a class="link-card" href="resultados/mediciones.json"><p>Resultados completos</p><p>mediciones.json</p></a>
+        <a class="link-card" href="https://github.com/Pickled-pork-rinds/preoyecto_final/issues" target="_blank" rel="noopener"><p>Backlog</p><p>Issues del proyecto</p></a>
+      </div>
+    </section>
+
+    <!-- 8. Evidencias -->
+    <section class="doc-sec" id="evidencias">
+      <h2><span class="num">08</span>Evidencias del desarrollo</h2>
+      <p>El repositorio tiene 55 commits de los cuatro integrantes entre el 3 y el 30 de noviembre, repartidos en seis días de trabajo. El historial completo está en <a href="https://github.com/Pickled-pork-rinds/preoyecto_final/commits" target="_blank" rel="noopener">GitHub</a>.</p>
+      <ol class="timeline">
+        <li><p class="fecha">3 y 4 de noviembre · 25 commits</p><h3>Primera versión</h3><p>Se crea el repositorio y se suben la app (registro y lista de gastos), los estilos, el README y la configuración de Vercel.</p></li>
+        <li><p class="fecha">16 y 17 de noviembre · 20 commits · Checkpoint 1</p><h3>Algoritmo base y funciones principales</h3><p>Resumen con total por categoría y promedio semanal en O(n), avisos, dictado por voz y foto del ticket. Se presentan problema, equipo, FODA y backlog.</p></li>
+        <li><p class="fecha">19 de noviembre · 5 commits</p><h3>Ajustes y pruebas</h3><p>Cambios en datos, avisos y voz; se actualizan las pruebas automáticas.</p></li>
+        <li><p class="fecha">23 al 26 de noviembre · Checkpoint 2</p><h3>Segunda técnica propuesta</h3><p>Ordenar por fecha con sumas acumuladas y búsqueda binaria (E2). No hay commits en esas fechas: su código y la comparación se suben con la entrega final.</p></li>
+        <li><p class="fecha">30 de noviembre · 5 commits</p><h3>Lectura del TOTAL del ticket</h3><p>El escáner busca solo la línea TOTAL (tolera errores del OCR) y muestra la vista previa de la foto.</p></li>
+        <li><p class="fecha">Entrega final · 30 de noviembre al 4 de diciembre</p><h3>Versión final</h3><p>Rediseño con los gastos como pantalla principal (editar, filtrar, exportar), tercera estrategia (E3), pruebas de equivalencia, mediciones, esta página y el reporte.</p></li>
+      </ol>
+      <h3>Pruebas automáticas</h3>
+      <pre class="codigo">$ npm test
+Todas las pruebas pasaron                      # tests/algoritmos.test.js (45 comprobaciones)
+Pruebas de estrategias: 1545 casos correctos   # tests/estrategias.test.js</pre>
+    </section>
+  </main>
+
+  <footer class="doc-foot">
+    <span>Equipo Pickled Pork Rinds · Análisis de Algoritmos 2026B · CUCEI, Universidad de Guadalajara</span>
+    <span>Mediciones del 2026-12-01</span>
+  </footer>
+</body>
+</html>

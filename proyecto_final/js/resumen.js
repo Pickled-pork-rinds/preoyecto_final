@@ -1,9 +1,12 @@
-// SPRINT 2 - Algoritmos del resumen. Funciones puras (se pueden probar con Node).
+// Algoritmos del resumen (algoritmo base, O(n)). Funciones puras: se prueban con Node.
 (function (root) {
   const DIA = 86400000;
   const DURACION = { semanal: 7, quincenal: 15, mensual: 30 };
 
-  const dinero = n => '$' + Number(n).toFixed(2);
+  // $1,234.50 (pesos mexicanos)
+  const formato = (typeof Intl !== 'undefined')
+    ? new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }) : null;
+  const dinero = n => (formato ? formato.format(Number(n) || 0) : '$' + Number(n).toFixed(2));
 
   // Lo que realmente pagas tú: en un gasto compartido, solo tu porcentaje del monto.
   function parte(g) { return g.compartido ? g.monto * (g.porcentaje / 100) : g.monto; }

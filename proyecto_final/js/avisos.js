@@ -1,29 +1,23 @@
+// Aviso preventivo al llegar al 80 % del ingreso del periodo (texto y notificación del sistema).
 const Avisos = {
-  pintarSemanal(gastos) {
-    const a = Resumen.avisoSemanal(gastos);
-    const caja = document.getElementById('aviso');
-    if (!gastos.length) { caja.textContent = 'Registra tus primeros gastos para ver tu promedio semanal.'; return; }
-    caja.innerHTML = '<b>Promedio semanal: ' + Resumen.dinero(a.promedioGeneral) + '</b><br>' +
-                     '<span class="nota">Personales esta semana: ' + Resumen.dinero(a.personalesSemana) + '</span>' +
-                     '<p style="margin:8px 0 0"></p>';
-    caja.lastChild.textContent = a.mensaje;
+  // Texto del aviso, o null si todavía no se llega al 80 %
+  texto80(resumen) {
+    if (!resumen || resumen.pct < 0.8) return null;
+    if (resumen.pct >= 1) return 'Ya gastaste todo tu ingreso del periodo.';
+    return 'Llevas el ' + Math.round(resumen.pct * 100) + ' % de tu ingreso del periodo. Te quedan ' +
+           Resumen.dinero(resumen.restante) + ' para ' + resumen.dias + (resumen.dias === 1 ? ' día.' : ' días.');
   },
 
   pedirPermiso() {
-    if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+    try {
+      if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+    } catch (e) { /* sin notificaciones */ }
   },
 
-  preventivo(resumen) {
-    const caja = document.getElementById('alerta80');
-    if (!resumen || resumen.pct < 0.8) { caja.hidden = true; return; }
-    const texto = resumen.pct >= 1
-      ? 'Ya gastaste todo tu ingreso del periodo.'
-      : 'Ya gastaste el ' + Math.round(resumen.pct * 100) + ' % de tu ingreso del periodo. Te quedan ' +
-        Resumen.dinero(resumen.restante) + ' para ' + resumen.dias + ' día(s).';
-    caja.textContent = texto;
-    caja.hidden = false;
-
-    // Notificación del sistema, una sola vez por periodo
+  // Notificación del sistema, una sola vez por periodo
+  notificar80(resumen) {
+    const texto = this.texto80(resumen);
+    if (!texto) return;
     const marca = 'aviso80-' + resumen.fin;
     try {
       if ('Notification' in window && Notification.permission === 'granted' && !localStorage.getItem(marca)) {
@@ -33,4 +27,3 @@ const Avisos = {
     } catch (e) { /* sin notificaciones */ }
   }
 };
- 

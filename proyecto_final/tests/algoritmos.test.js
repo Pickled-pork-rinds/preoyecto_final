@@ -40,8 +40,51 @@ assert.strictEqual(V.parsear('algo raro').categoria, 'Personales');
 
 // Foto
 assert.strictEqual(F.extraerTotal('Tacos 45.00\nSUBTOTAL 90.00\nTOTAL $ 104.40'), 104.4);
-assert.strictEqual(F.extraerTotal('Café 30,00\nPan 12,50'), 30);
+assert.strictEqual(F.extraerTotal('Café 30,00\nPan 12,50'), null);   // sin línea de TOTAL no se adivina
 assert.strictEqual(F.extraerTotal('nada'), null);
 
-console.log('Todas las pruebas pasaron');
+// Foto: total
+assert.strictEqual(F.extraerTotal('ARTICULO 1,200.00\nTOTAL $1,234.50'), 1234.5);
+assert.strictEqual(F.extraerTotal('TOTAL 1.234,50'), 1234.5);
+assert.strictEqual(F.extraerTotal('TOTAL $104'), 104);
+assert.strictEqual(F.extraerTotal('TOTAL\n$ 87.50'), 87.5);
+assert.strictEqual(F.extraerTotal('T0TAL $ 1O4.4O'), 104.4);
+assert.strictEqual(F.extraerTotal('TOTAL 104 .40'), 104.4);
+assert.strictEqual(F.extraerTotal('Pan 20.00\nTOTAL 20.00\nEFECTIVO 500.00\nCAMBIO 480.00'), 20);
+assert.strictEqual(F.extraerTotal('Pan 20.00\nLeche 25.50\nEFECTIVO 100.00\nCAMBIO 54.50'), null);
+assert.strictEqual(F.extraerTotal('TOTAL DE ARTICULOS: 3\nTOTAL $ 120.00'), 120);
+assert.strictEqual(F.extraerTotal('TOTAL 104.40\nPAGO TOTAL 104.40\nTOTAL IVA 14.40'), 104.4);
+assert.strictEqual(F.extraerTotal('COCA 7501055300075 18.00\nTOTAL 18.00'), 18);
+assert.strictEqual(F.extraerTotal(''), null);
 
+// Foto: ticket real de Sam's Club (texto del OCR) y variantes de comas/puntos
+const ticketSams = [
+  'saiisciub', 'NUEVA WAL MART DE MEXICO S DE RL DE CV', 'NEXTENGO 78 STA. CRUZ ACAYUCAN 02770',
+  'AZCAPOTZALCO MEX CDMX RFC. NWM9709244W4', 'UNIDAD SAMS VALLARTA', 'AV. VALLARTA # 5455 COL. CD. GRANJA',
+  '981000288 MM LECHE DES $ 294.627', '254784 30PZ HUEVO $ 74.68T', 'eu Promocion Especial $ ~19.44',
+  'AJUSTE,AL CLIENTE$ 1,054.70', 'he TOTAL ® 1,054.70', 'CARNET $ 1,054.70', '> CAMBIO $ 0.00',
+  'fF UN MIL CINOUENTA Y CUATRO PESOS 70/100', 'IMPORTE: 1,054.70', 'IVA 16.0% $ 4.41 $ 0.71'].join('\n');
+assert.strictEqual(F.extraerTotal(ticketSams), 1054.7);
+assert.strictEqual(F.extraerTotal('TOTAL $ 1.054.70'), 1054.7);   // coma leída como punto
+assert.strictEqual(F.extraerTotal('TOTAL $ 1,054,70'), 1054.7);   // punto decimal leído como coma
+assert.strictEqual(F.extraerTotal('TOTAL $ 1 054.70'), 1054.7);   // miles separados con espacio
+
+// Gasto compartido: solo cuenta tu porcentaje
+const c = [{ monto: 300, categoria: 'Comidas', fecha: dia(2026, 11, 3), compartido: true, persona: 'Ana', porcentaje: 40 },
+           { monto: 100, categoria: 'Comidas', fecha: dia(2026, 11, 3) }];
+assert.strictEqual(R.parte(c[0]), 120);
+assert.strictEqual(R.parte(c[1]), 100);
+assert.deepStrictEqual(R.totalPorCategoria(c), { Comidas: 220 });
+assert.strictEqual(R.promedioSemanal(c), 220);
+
+// Foto: la palabra TOTAL en mayúsculas, minúsculas, mixto y con errores de OCR
+// (con una línea de tarjeta mayor al total, para no depender del respaldo del importe más grande)
+[['TOTAL','TOTAL $ 91.00'],['Total','Total: $ 91.00'],['total','total 91.00'],
+ ['T0TAL','T0TAL 91.00'],['TOTAI','TOTAI 91.00'],['TOTA L','TOTA L 91.00'],['T O T A L','T O T A L 91.00'],
+ ['Total a pagar','Total a pagar $91.00']].forEach(([n, l]) =>
+  assert.strictEqual(F.extraerTotal('PAN 5.00\n' + l + '\nTARJETA 500.00'), 91, n));
+assert.strictEqual(F.extraerTotal('PAN 5.00\nTOTAL\n$ 91.00\nTARJETA 500.00'), 91);
+assert.strictEqual(F.extraerTotal('PAN 5.00\nSUBTOTAL 80.00\nIVA 11.00\nTOTAL 91.00\nTARJETA 500.00'), 91);
+assert.strictEqual(F.extraerTotal('TOTAL DE ARTICULOS 3\nSUBTOTAL 80.00\nTOTAL 91.00'), 91);
+
+console.log('Todas las pruebas pasaron');

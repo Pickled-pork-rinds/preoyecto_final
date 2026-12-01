@@ -20,9 +20,11 @@
   const compactar = l => l.replace(/(\d)\s+([.,])\s*(?=\d{2}\b)/g, '$1$2');
 
   // Importes de una línea: { v: valor, dec: true si trae centavos }
-  function importes(linea) {
+  function importes(linea, unirMiles) {
     const r = [];
-    for (const t of compactar(limpiarOCR(linea)).match(/\d+(?:[.,]\d+)*/g) || []) {
+    let l = compactar(limpiarOCR(linea));
+    if (unirMiles) l = l.replace(/(\d{1,3})\s(\d{3}[.,]\d{2})(?!\d)/g, '$1$2'); // "1 054.70" -> "1054.70"
+    for (const t of l.match(/\d+(?:[.,]\d+)*/g) || []) {
       const dec = /[.,]\d{2}$/.test(t);
       if (!dec && t.replace(/\D/g, '').length > 6) continue; // códigos de barras, teléfonos, folios
       const v = aNumero(t);
@@ -43,9 +45,9 @@
     lineas.forEach((l, i) => {
       const n = sinAcentos(l);
       if (!RE_TOTAL.test(n) || RE_NO_TOTAL.test(n)) return;
-      let c = importes(l);
+      let c = importes(l, true);
       if (!c.length && /total/.test(n) && lineas[i + 1] && /^[\s$]*\d[\d.,\s]*$/.test(limpiarOCR(lineas[i + 1])))
-        c = importes(lineas[i + 1]); // "TOTAL" en una línea y el monto en la siguiente
+        c = importes(lineas[i + 1], true); // "TOTAL" en una línea y el monto en la siguiente
       if (!c.length) return;
       const conDec = c.filter(x => x.dec);
       const v = (conDec.length ? conDec : c).slice(-1)[0].v;
@@ -61,7 +63,17 @@
   }
 
   // ---------- Comercio ----------
+  // Marcas conocidas: el logo casi nunca sale en el OCR, pero el nombre aparece en el encabezado.
+  const MARCAS = [
+    [/\bsam'?s\b/, "Sam's Club"], [/\bwal\s?mart\b/, 'Walmart'], [/bodega aurrera/, 'Bodega Aurrera'],
+    [/\boxxo\b/, 'Oxxo'], [/7[\s-]?eleven/, '7-Eleven'], [/\bsoriana\b/, 'Soriana'], [/\bchedraui\b/, 'Chedraui'],
+    [/\bcostco\b/, 'Costco'], [/starbucks/, 'Starbucks'], [/mcdonald/, "McDonald's"],
+    [/farmacias? guadalajara/, 'Farmacias Guadalajara'], [/similares/, 'Farmacias Similares'],
+    [/\bbenavides\b/, 'Farmacias Benavides'], [/\bpemex\b/, 'Pemex']
+  ];
   function extraerComercio(texto) {
+    const cab = sinAcentos(lineasDe(texto).slice(0, 12).join(' '));
+    for (const [re, nombre] of MARCAS) if (re.test(cab)) return nombre;
     for (const l of lineasDe(texto).slice(0, 6)) {
       const letras = (l.match(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/g) || []).length;
       if (letras < 3 || letras / l.replace(/\s/g, '').length < 0.6) continue;
@@ -122,10 +134,10 @@
     ['Médicos', /\b(farmacias?|similares|benavides|farmacon|doctor|consultorio|clinica|hospital|laboratorio|dental|dentista|medicamentos?|medicina)\b/],
     ['Transporte', /\b(gasolina|gasolinera|pemex|magna|diesel|uber|didi|taxi|casetas?|mitren|macrobus|estacionamiento)\b/],
     ['Universidad', /\b(papeleria|libreria|copias|fotocopias|impresion|impresiones|cuaderno|office depot|officemax|escolar|universidad|udg|cucei|colegiatura)\b/],
-    ['Comidas', /\b(oxxo|7[\s-]?eleven|walmart|bodega aurrera|soriana|chedraui|costco|sam'?s|starbucks|mcdonald'?s?|burger|dominos|pizza|tacos?|taqueria|restaurante|cafeteria|cafe|panaderia|abarrotes|supermercado|tortas?|fonda|comida|refresco)\b/]
+    ['Comidas', /\b(oxxo|7[\s-]?eleven|wal\s?mart|bodega aurrera|soriana|chedraui|costco|sam'?s|starbucks|mcdonald'?s?|burger|dominos|pizza|tacos?|taqueria|restaurante|cafeteria|cafe|panaderia|abarrotes|supermercado|tortas?|fonda|comida|refresco)\b/]
   ];
   function adivinarCategoria(texto) {
-    const cabecera = sinAcentos(lineasDe(texto).slice(0, 4).join(' '));
+    const cabecera = sinAcentos(lineasDe(texto).slice(0, 8).join(' '));
     for (const zona of [cabecera, sinAcentos(texto)])
       for (const [cat, re] of CATEGORIAS_TICKET) if (re.test(zona)) return cat;
     return 'Personales';
@@ -146,9 +158,36 @@
     });
   }
 
+  // Las fotos del celular guardan la orientación en los metadatos (EXIF) y el OCR la ignora:
+  // se dibuja en un canvas (el navegador la aplica), se reduce a 1800 px, se pasa a grises y se estira el contraste.
+  async function prepararImagen(archivo) {
+    const url = URL.createObjectURL(archivo);
+    try {
+      const img = await new Promise((ok, mal) => {
+        const i = new Image(); i.onload = () => ok(i); i.onerror = () => mal(new Error('No se pudo abrir la imagen.')); i.src = url;
+      });
+      const esc = Math.min(1, 1800 / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * esc); c.height = Math.round(img.naturalHeight * esc);
+      const ctx = c.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      const d = ctx.getImageData(0, 0, c.width, c.height), p = d.data, hist = new Array(256).fill(0);
+      for (let i = 0; i < p.length; i += 4) { const g = ((p[i] * 299 + p[i + 1] * 587 + p[i + 2] * 114) / 1000) | 0; p[i] = g; hist[g]++; }
+      const total = c.width * c.height; let acc = 0, lo = 0, hi = 255;
+      for (let v = 0; v < 256; v++) { acc += hist[v]; if (acc >= total * 0.02) { lo = v; break; } }
+      acc = 0;
+      for (let v = 255; v >= 0; v--) { acc += hist[v]; if (acc >= total * 0.02) { hi = v; break; } }
+      const rango = Math.max(hi - lo, 1);
+      for (let i = 0; i < p.length; i += 4) { p[i] = p[i + 1] = p[i + 2] = Math.max(0, Math.min(255, (p[i] - lo) * 255 / rango)); }
+      ctx.putImageData(d, 0, 0);
+      return c;
+    } finally { URL.revokeObjectURL(url); }
+  }
+
   async function leerTicket(archivo) {
     await cargarLibreria();
-    const r = await root.Tesseract.recognize(archivo, 'spa');
+    const img = await prepararImagen(archivo).catch(() => archivo);
+    const r = await root.Tesseract.recognize(img, 'spa');
     return Object.assign({ texto: r.data.text }, analizarTicket(r.data.text));
   }
 

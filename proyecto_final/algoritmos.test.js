@@ -80,6 +80,19 @@ assert.strictEqual(F.adivinarCategoria('TIENDA\nAGUASCALIENTES'), 'Personales');
 assert.deepStrictEqual(F.analizarTicket('OXXO SA DE CV\n15/11/2026 14:32\nPAN 22.50\nTOTAL $ 22.50\nEFECTIVO 50.00', hoyT),
   { monto: 22.5, comercio: 'Oxxo', fecha: '2026-11-15', categoria: 'Comidas' });
 
+// Foto: ticket real de Sam's Club (texto del OCR) y variantes de comas/puntos
+const ticketSams = [
+  'saiisciub', 'NUEVA WAL MART DE MEXICO S DE RL DE CV', 'NEXTENGO 78 STA. CRUZ ACAYUCAN 02770',
+  'AZCAPOTZALCO MEX CDMX RFC. NWM9709244W4', 'UNIDAD SAMS VALLARTA', 'AV. VALLARTA # 5455 COL. CD. GRANJA',
+  '981000288 MM LECHE DES $ 294.627', '254784 30PZ HUEVO $ 74.68T', 'eu Promocion Especial $ ~19.44',
+  'AJUSTE,AL CLIENTE$ 1,054.70', 'he TOTAL ® 1,054.70', 'CARNET $ 1,054.70', '> CAMBIO $ 0.00',
+  'fF UN MIL CINOUENTA Y CUATRO PESOS 70/100', 'IMPORTE: 1,054.70', 'IVA 16.0% $ 4.41 $ 0.71'].join('\n');
+assert.deepStrictEqual(F.analizarTicket(ticketSams, hoyT),
+  { monto: 1054.7, comercio: "Sam's Club", fecha: null, categoria: 'Comidas' });
+assert.strictEqual(F.extraerTotal('TOTAL $ 1.054.70'), 1054.7);   // coma leída como punto
+assert.strictEqual(F.extraerTotal('TOTAL $ 1,054,70'), 1054.7);   // punto decimal leído como coma
+assert.strictEqual(F.extraerTotal('TOTAL $ 1 054.70'), 1054.7);   // miles separados con espacio
+
 // Gasto compartido: solo cuenta tu porcentaje
 const c = [{ monto: 300, categoria: 'Comidas', fecha: dia(2026, 11, 3), compartido: true, persona: 'Ana', porcentaje: 40 },
            { monto: 100, categoria: 'Comidas', fecha: dia(2026, 11, 3) }];

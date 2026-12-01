@@ -20,7 +20,7 @@
   </nav>
 
   <main>
-    
+    <!-- SPRINT 1 (lista) + SPRINT 2 (avisos) -->
     <section id="inicio" class="vista activa">
       <div id="alerta80" class="alerta" hidden></div>
       <div id="aviso" class="tarjeta"></div>
@@ -28,7 +28,7 @@
       <ul id="lista" class="lista"></ul>
     </section>
 
-    
+    <!-- SPRINT 1 (formulario) + SPRINT 3 (voz y foto) -->
     <section id="agregar" class="vista">
       <form id="form" autocomplete="off">
         <div class="captura">
@@ -43,6 +43,9 @@
         </label>
         <label>Categoría
           <select id="categoria"></select>
+        </label>
+        <label>Fecha
+          <input id="fecha" type="date">
         </label>
         <label>Nota (opcional)
           <input id="nota" type="text" maxlength="80">
@@ -64,14 +67,14 @@
       </form>
     </section>
 
-    
+    <!-- SPRINT 2 -->
     <section id="resumen" class="vista">
       <div id="resumenDatos" class="rejilla"></div>
       <h2>Por categoría</h2>
       <div id="porCategoria"></div>
     </section>
 
-    
+    <!-- SPRINT 1 -->
     <section id="ajustes" class="vista">
       <form id="formAjustes">
         <label>Ingreso del periodo ($)

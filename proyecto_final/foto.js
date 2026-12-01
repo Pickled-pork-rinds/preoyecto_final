@@ -33,7 +33,9 @@
     return r;
   }
 
-  const RE_TOTAL = /\bt[o0]tal\b|\ba pagar\b/;
+  // "TOTAL", "Total", "total" y errores típicos del OCR: T0TAL, TOTAI, TOTA L, T O T A L
+  const RE_PALABRA_TOTAL = /\bt\s?[o0]\s?t\s?a\s?[l1i|]\b/;
+  const RE_TOTAL = new RegExp(RE_PALABRA_TOTAL.source + '|\\ba pagar\\b');
   const RE_NO_TOTAL = /sub\s*-?\s*total|total\s+(de\s+)?(art|pieza|pza|producto|partida|descuento|ahorro|iva|impuesto)|\b(cambio|efectivo|recibido)\b/;
 
   // Busca las líneas "TOTAL" (no SUBTOTAL, no "total de artículos"). Si el total se imprime
@@ -46,7 +48,7 @@
       const n = sinAcentos(l);
       if (!RE_TOTAL.test(n) || RE_NO_TOTAL.test(n)) return;
       let c = importes(l, true);
-      if (!c.length && /total/.test(n) && lineas[i + 1] && /^[\s$]*\d[\d.,\s]*$/.test(limpiarOCR(lineas[i + 1])))
+      if (!c.length && RE_PALABRA_TOTAL.test(n) && lineas[i + 1] && /^[\s$]*\d[\d.,\s]*$/.test(limpiarOCR(lineas[i + 1])))
         c = importes(lineas[i + 1], true); // "TOTAL" en una línea y el monto en la siguiente
       if (!c.length) return;
       const conDec = c.filter(x => x.dec);

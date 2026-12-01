@@ -1,6 +1,6 @@
 // SPRINT 2 - Tarjeta de aviso semanal y alerta preventiva al 80 %.
 const Avisos = {
-  pintarSemanal(gastos) {
+  pintarSemanal(gastos) { 
     const a = Resumen.avisoSemanal(gastos);
     const caja = document.getElementById('aviso');
     if (!gastos.length) { caja.textContent = 'Registra tus primeros gastos para ver tu promedio semanal.'; return; }
